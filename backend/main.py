@@ -15,12 +15,22 @@ def get_dict_year_month_day_from_datetime_date(date):
         "day": day
     }
 
-@app.get('/', summary='Get current month dates and current date as fst arg in array')
+@app.get('/today', summary='Get current date')
 def get_current_month_dates():
+    today = get_dict_year_month_day_from_datetime_date(datetime.today().date())
+    return today
+
+@app.get('/month_{step}_days', summary='Get chosen month dates array')
+def get_current_month_dates(step: int):
     dates = []
-    dates.append(get_dict_year_month_day_from_datetime_date(datetime.today().date()))
-    month_date_it = c.itermonthdates(dates[0]["year"], dates[0]["month"])
-    for day in month_date_it:
+    today = get_dict_year_month_day_from_datetime_date(datetime.today().date())
+    curr_year = today["year"]
+    curr_month = today["month"]
+    chosen_year = curr_year + (curr_month + step) // 12
+    chosen_month = (curr_month + step % 12 ) % 12 
+    if chosen_month == 0: chosen_month = 12
+    month_date_iter = c.itermonthdates(chosen_year, chosen_month)
+    for day in month_date_iter:
         dates.append(get_dict_year_month_day_from_datetime_date(day))
     return dates
 
